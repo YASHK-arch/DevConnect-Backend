@@ -1,0 +1,38 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/v1/developers'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Jane Doe",
+      "email": "jane.{{run_ts}}@example.com",
+      "phoneNumber": "9{{run_ts}}",
+      "bio": "Backend developer who loves Spring Boot.",
+      "city": "Bengaluru",
+      "skills": ["Java", "Spring Boot"],
+      "yearsOfExperience": 3.5,
+      "githubUrl": "https://github.com/janedoe",
+      "linkedInUrl": "https://linkedin.com/in/janedoe"
+    }
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.collectionVariables.set('run_ts', String(Date.now()));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Create developer returns 201 Created and DTO fields', () => {
+        pm.response.to.have.status(201);
+        const json = pm.response.json();
+        pm.expect(json.id).to.be.a('number');
+        pm.expect(json.skills).to.include('Java');
+        pm.expect(json.ownedProjectIds).to.be.an('array');
+        pm.expect(json.joinedProjectIds).to.be.an('array');
+        pm.collectionVariables.set('dev_id', String(json.id));
+      });

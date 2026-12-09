@@ -1,0 +1,36 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/v1/projects'
+order: 1000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "projectTitle": "DevConnect {{run_ts}}",
+      "projectDescription": "A platform to connect developers.",
+      "ownerId": {{dev_id}},
+      "skills": ["Java", "Spring"],
+      "techStack": ["Spring Boot", "PostgreSQL"],
+      "gitHubUrl": "https://github.com/example/devconnect",
+      "members": [
+        {
+          "developerId": {{dev_id}},
+          "role": "ADMIN"
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Create project returns 201 Created and bounded DTOs', () => {
+        pm.response.to.have.status(201);
+        const json = pm.response.json();
+        pm.expect(json.projectId).to.be.a('number');
+        pm.expect(String(json.owner.id)).to.eql(pm.collectionVariables.get('dev_id'));
+        pm.expect(json.members).to.have.lengthOf(1);
+        pm.collectionVariables.set('proj_id', String(json.projectId));
+      });

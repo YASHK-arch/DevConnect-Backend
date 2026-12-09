@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/projects/developer/:developerId'
+order: 5000
+pathVariables:
+  - key: developerId
+    value: '{{dev_id}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Get projects by developer returns distinct projects for owner/member', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json).to.be.an('array').that.has.lengthOf(1);
+        pm.expect(String(json[0].projectId)).to.eql(pm.collectionVariables.get('proj_id'));
+      });

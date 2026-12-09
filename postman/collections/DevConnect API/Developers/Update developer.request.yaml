@@ -1,0 +1,29 @@
+$kind: http-request
+method: PATCH
+url: '{{base_url}}/api/v1/developers/:id'
+order: 6000
+pathVariables:
+  - key: id
+    value: '{{dev_id}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "bio": "Updated bio",
+      "city": "Pune"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('PATCH updates bio and city while preserving untouched fields', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json.bio).to.eql('Updated bio');
+        pm.expect(json.city).to.eql('Pune');
+        pm.expect(json.name).to.eql('Jane Doe');
+        pm.expect(json.skills).to.include('PostgreSQL');
+      });

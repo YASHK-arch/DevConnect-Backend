@@ -1,0 +1,35 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/v1/developers/:id'
+order: 5000
+pathVariables:
+  - key: id
+    value: '{{dev_id}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Jane Doe",
+      "phoneNumber": "9{{run_ts}}",
+      "email": "jane.{{run_ts}}@example.com",
+      "bio": "Full stack developer.",
+      "city": "Bengaluru",
+      "skills": ["Java", "Spring Boot", "PostgreSQL"],
+      "linkedInUrl": "https://linkedin.com/in/janedoe",
+      "githubUrl": "https://github.com/janedoe",
+      "yearsOfExperience": 4.5
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('PUT replaces developer and updates fields', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json.bio).to.eql('Full stack developer.');
+        pm.expect(json.yearsOfExperience).to.eql(4.5);
+        pm.expect(json.skills).to.include('PostgreSQL');
+      });

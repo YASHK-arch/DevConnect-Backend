@@ -1,0 +1,18 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/developers/search?skill=java'
+order: 4000
+queryParams:
+  - key: skill
+    value: java
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Search developers by skill returns matching developers', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json).to.be.an('array').that.is.not.empty;
+        const hasJava = json[0].skills.some((s) => s.toLowerCase() === 'java');
+        pm.expect(hasJava).to.be.true;
+      });

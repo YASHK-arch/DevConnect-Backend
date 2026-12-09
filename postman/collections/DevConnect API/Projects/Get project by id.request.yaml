@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/projects/:projectId'
+order: 3000
+pathVariables:
+  - key: projectId
+    value: '{{proj_id}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Get project by ID returns 200 OK and matches created project', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(String(json.projectId)).to.eql(pm.collectionVariables.get('proj_id'));
+        pm.expect(json.owner).to.be.an('object');
+      });

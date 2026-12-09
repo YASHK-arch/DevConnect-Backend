@@ -1,0 +1,37 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/v1/projects/:projectId'
+order: 6000
+pathVariables:
+  - key: projectId
+    value: '{{proj_id}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "projectTitle": "DevConnect v2 {{run_ts}}",
+      "projectDescription": "Updated description.",
+      "ownerId": {{dev_id}},
+      "skills": ["Java", "Spring", "PostgreSQL"],
+      "techStack": ["Spring Boot", "PostgreSQL"],
+      "gitHubUrl": "https://github.com/example/devconnect",
+      "members": [
+        {
+          "developerId": {{dev_id}},
+          "role": "MENTOR"
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('PUT replaces project and updates member role', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json.projectDescription).to.eql('Updated description.');
+        pm.expect(json.members[0].role).to.eql('MENTOR');
+      });

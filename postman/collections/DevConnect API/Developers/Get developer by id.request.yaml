@@ -1,0 +1,17 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/developers/:id'
+order: 3000
+pathVariables:
+  - key: id
+    value: '{{dev_id}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Get developer by ID returns 200 OK and matches created developer', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(String(json.id)).to.eql(pm.collectionVariables.get('dev_id'));
+        pm.expect(json.name).to.eql('Jane Doe');
+      });

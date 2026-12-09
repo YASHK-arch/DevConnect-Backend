@@ -1,0 +1,12 @@
+$kind: collection
+name: DevConnect API
+description: Requests for the DevConnect Spring Boot backend (Health, Developers, Projects).
+variables:
+  - key: base_url
+    value: 'http://localhost:8080'
+  - key: dev_id
+    value: '1'
+  - key: proj_id
+    value: '1'
+  - key: run_ts
+    value: '1'

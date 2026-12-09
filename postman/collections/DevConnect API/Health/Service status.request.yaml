@@ -1,0 +1,14 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/status'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status endpoint returns 200 OK with Running state', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json.Service).to.eql('DevConnect');
+        pm.expect(json.Status).to.eql('Running');
+      });

@@ -1,0 +1,13 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/v1/projects'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('List projects returns 200 OK with non-empty array', () => {
+        pm.response.to.have.status(200);
+        const json = pm.response.json();
+        pm.expect(json).to.be.an('array').that.is.not.empty;
+      });
